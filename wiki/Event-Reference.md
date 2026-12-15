@@ -66,7 +66,7 @@ Item descriptions include the count, custom name, enchantments and the contents 
 
 | Type | When |
 |---|---|
-| `attack` | First hit of a fight: attacker, victim, weapon (CONFIRMED). Fights between players, and players hitting pets or named mobs. Hits on ordinary mobs are *log only* |
+| `attack` | First hit of a fight: attacker, victim, weapon (CONFIRMED). Fights between players, and players hitting pets or named mobs. A player hitting ordinary mobs gives one *log only* line per mob type per minute and no fight tracking. The bot's own fights are not tracked unless `sentry self on` |
 | `fight_summary` | A fight went quiet for 30 s: number of hits and how long (*log only*) |
 | `kill` | A player or named/tamed mob died within 15 s of a hit by a player. Weapon = what the killer held or the projectile |
 | `death` | Same, with no recent attacker |

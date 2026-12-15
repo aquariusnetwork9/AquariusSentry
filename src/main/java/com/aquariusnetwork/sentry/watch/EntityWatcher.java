@@ -758,6 +758,17 @@ public final class EntityWatcher {
     }
 
     private void hit(Who attacker, Who victim, String weapon, String dim, long now) {
+        if (attacker.self() && !hub.cfg().logSelf) return; // the bot's own fights (e.g. a mob farm) are not tracked
+        boolean ordinaryMob = !victim.player() && victim.name().equals(victim.type()) && !TAMABLE.contains(victim.type());
+        if (ordinaryMob) {
+            // players farming or fighting mobs: one log-only line per attacker and mob type per minute, no fight tracking
+            if (!hub.rateLimit("mobhit|" + attacker.name() + "|" + victim.type(), 60_000)) return;
+            hub.emit(SentryEvent.of(Category.COMBAT, "attack", now).at(dim, victim.x(), victim.y(), victim.z())
+                .by(attacker.confirmed("damage packet names the attacker")).put("victim", victim.type()).put("weapon", weapon)
+                .put("noAlert", true).msg(attacker.name() + " is attacking " + victim.type() + "s with " + weapon
+                    + " (repeats hidden for 1 min)"));
+            return;
+        }
         String key = attacker.name() + "|" + victim.id();
         Fight f = fights.get(key);
         if (f == null || now - f.last > 30_000) {
@@ -770,11 +781,10 @@ public final class EntityWatcher {
             f.z = victim.z();
             f.first = now;
             fights.put(key, f);
-            boolean ordinaryMob = !victim.player() && victim.name().equals(victim.type()) && !TAMABLE.contains(victim.type());
             SentryEvent e = SentryEvent.of(Category.COMBAT, "attack", now).at(dim, victim.x(), victim.y(), victim.z())
                 .by(attacker.confirmed("damage packet names the attacker")).put("victim", f.victim).put("weapon", weapon)
                 .msg(attacker.name() + " attacked " + f.victim + " with " + weapon);
-            if (ordinaryMob || !attacker.player()) e.put("noAlert", true);
+            if (!attacker.player()) e.put("noAlert", true);
             hub.emit(e);
         }
         f.hits++;
