@@ -4,6 +4,7 @@ import com.aquarius.discord.Embed;
 import com.aquariusnetwork.sentry.SentryConfig;
 import com.aquariusnetwork.sentry.SentryPlugin;
 import com.google.gson.Gson;
+import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -102,7 +103,10 @@ public final class Alerts {
         if (cfg.alerts.proxyDiscord) {
             try {
                 if (DISCORD != null && DISCORD.isRunning()) {
-                    DISCORD.sendEmbedMessage(Embed.builder().title(title).description(description).errorColor());
+                    Embed embed = Embed.builder().title(title).description(description).errorColor();
+                    TextChannel channel = sentryChannel(cfg.alerts.channelId);
+                    if (channel != null) DISCORD.sendEmbedMessageTo(channel, null, embed);
+                    else DISCORD.sendEmbedMessage(embed);
                 }
             } catch (Throwable t) {
                 Log.warn("Discord alert failed: " + t.getMessage());
@@ -132,6 +136,38 @@ public final class Alerts {
             } catch (Exception ex) {
                 Log.warn("Webhook alert failed: " + ex.getMessage());
             }
+        }
+    }
+
+    private long lastChannelWarning;
+
+    /**
+     * The separate sentry channel, or null to use the proxy's main channel (no channel set, or the proxy's Discord
+     * bot cannot see the channel: then alerts fall back to the main channel so none are lost).
+     */
+    private TextChannel sentryChannel(String id) {
+        if (id == null || id.isBlank()) return null;
+        TextChannel ch = null;
+        try {
+            ch = DISCORD.jda().getTextChannelById(id.trim());
+        } catch (Throwable ignored) {
+        }
+        if (ch == null && System.currentTimeMillis() - lastChannelWarning > 600_000) {
+            lastChannelWarning = System.currentTimeMillis();
+            Log.warn("Sentry channel " + id + " not found or not visible to the proxy's Discord bot; using the main channel");
+        }
+        return ch;
+    }
+
+    /** Name of the configured sentry channel as Discord shows it, or a reason it cannot be used. */
+    public static String describeChannel(String id) {
+        if (id == null || id.isBlank()) return "proxy's main channel";
+        try {
+            if (DISCORD == null || !DISCORD.isRunning()) return "#" + id + " (proxy Discord bot not running)";
+            TextChannel ch = DISCORD.jda().getTextChannelById(id.trim());
+            return ch == null ? id + " (not found: is the proxy's bot in that server and allowed to see it?)" : "#" + ch.getName();
+        } catch (Throwable t) {
+            return id;
         }
     }
 

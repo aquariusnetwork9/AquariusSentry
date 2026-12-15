@@ -81,8 +81,10 @@ public class SentryConfig {
         public boolean zonesOnly = true;
         /** Alerts are batched and sent at most this often. */
         public int intervalSeconds = 15;
-        /** Send to the proxy's own Discord channel (when its Discord bot is running). */
+        /** Send alerts through the proxy's own Discord bot (when it is running). */
         public boolean proxyDiscord = true;
+        /** Discord channel id for sentry alerts (the proxy's bot must be able to post there). Empty = the proxy's main channel. */
+        public String channelId = "";
         /** Optional Discord webhook URL; alerts go there too when set. */
         public String webhookUrl = "";
         /** Minimum confidence for a player-blamed event to alert: CONFIRMED, HIGH, MEDIUM, LOW, UNKNOWN. */
@@ -136,6 +138,7 @@ public class SentryConfig {
         if (log == null) log = new LinkedHashMap<>();
         if (alerts == null) alerts = new Alerts();
         if (alerts.categories == null) alerts.categories = new LinkedHashMap<>();
+        if (alerts.channelId == null) alerts.channelId = "";
         for (Category c : Category.values()) {
             log.putIfAbsent(c.name(), c.defaultLog);
             alerts.categories.putIfAbsent(c.name(), c.defaultAlert);

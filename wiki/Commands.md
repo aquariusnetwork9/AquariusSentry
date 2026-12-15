@@ -32,6 +32,7 @@ Adding a zone with a name that exists replaces it. See [Zones and away reports](
 | `sentry alerts zonesOnly on/off` | Only alert inside zones (default on) |
 | `sentry alerts category <category> on/off` | Alerts for one category |
 | `sentry alerts minConfidence <level>` | `confirmed`, `high`, `medium`, `low` or `unknown` |
+| `sentry alerts channel <channel id>` / `off` | Send alerts to their own Discord channel through the proxy's bot (`off` = main channel) |
 | `sentry alerts webhook <url>` / `off` | Also send alerts to a Discord webhook |
 | `sentry alerts test` | Send a test alert |
 | `sentry ignore add/del <player>` | Players who never trigger alerts (still logged) |

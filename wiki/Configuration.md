@@ -18,7 +18,8 @@ Settings live in `plugins/config/aquarius-sentry.json`. Most can be changed with
 | `alerts.enabled` | `true` | Alerts on or off (`sentry alerts on/off`) |
 | `alerts.zonesOnly` | `true` | Only alert inside zones (`sentry alerts zonesOnly`) |
 | `alerts.intervalSeconds` | `15` | Batch window for alerts (minimum 5) |
-| `alerts.proxyDiscord` | `true` | Send alerts to the proxy's Discord channel |
+| `alerts.proxyDiscord` | `true` | Send alerts through the proxy's Discord bot |
+| `alerts.channelId` | `""` | Channel id for alerts; empty = the proxy's main channel (`sentry alerts channel`) |
 | `alerts.webhookUrl` | `""` | Discord webhook for alerts (`sentry alerts webhook`) |
 | `alerts.minConfidence` | `"LOW"` | Lowest confidence that alerts (`sentry alerts minConfidence`) |
 | `alerts.categories` | see [Alerts](Alerts) | Per category: alert or not (`sentry alerts category`) |

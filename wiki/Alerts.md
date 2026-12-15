@@ -4,8 +4,13 @@ Alerts are short Discord messages about events that matter. They are batched: ev
 
 ## Where alerts go
 
-- **The proxy's Discord channel**, if the proxy's Discord bot is set up and running (`discord` command in the proxy). On by default; turn off with `"proxyDiscord": false` in the config.
-- **A Discord webhook**, if you set one. Use this to send alerts to a different channel than the proxy's:
+- **The proxy's Discord bot**, if it is set up and running (`discord` command in the proxy). By default alerts go to the proxy's main channel. To give them **their own channel**:
+  ```
+  sentry alerts channel <channel id>
+  sentry alerts channel off
+  ```
+  Get the id in Discord with Settings > Advanced > Developer Mode on, then right-click the channel > Copy Channel ID. The proxy's bot must be in that server and allowed to see and post in the channel. If it cannot find the channel, alerts go to the main channel instead and the proxy log says why. `sentry status` shows which channel is in use. Turn off posting through the proxy's bot entirely with `"proxyDiscord": false` in the config.
+- **A Discord webhook**, if you set one. This works without the proxy's Discord bot, even in another server:
   ```
   sentry alerts webhook https://discord.com/api/webhooks/...
   sentry alerts webhook off

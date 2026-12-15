@@ -56,6 +56,8 @@ public class SentryCommand extends Command {
                 "alerts zonesOnly on/off",
                 "alerts category <category> on/off",
                 "alerts minConfidence <confirmed/high/medium/low/unknown>",
+                "alerts channel <channel id>",
+                "alerts channel off",
                 "alerts webhook <url>",
                 "alerts webhook off",
                 "alerts test",
@@ -169,6 +171,24 @@ public class SentryCommand extends Command {
                     saveConfigAsync();
                     c.getSource().getEmbed().title("Minimum alert confidence: " + conf.name().toLowerCase(Locale.ROOT));
                 })))
+                .then(literal("channel")
+                    .then(literal("off").executes(c -> {
+                        cfg().alerts.channelId = "";
+                        saveConfigAsync();
+                        c.getSource().getEmbed().title("Sentry alerts go to the proxy's main Discord channel");
+                    }))
+                    .then(argument("channelId", StringArgumentType.word()).executes(c -> {
+                        String id = StringArgumentType.getString(c, "channelId").replaceAll("[<#>]", "");
+                        if (!id.matches("\\d{15,22}")) {
+                            c.getSource().getEmbed().title("That is not a Discord channel id")
+                                .description("In Discord: Settings > Advanced > Developer Mode on, then right-click the channel > Copy Channel ID.");
+                            return;
+                        }
+                        cfg().alerts.channelId = id;
+                        saveConfigAsync();
+                        c.getSource().getEmbed().title("Sentry alerts channel set")
+                            .description(Alerts.describeChannel(id) + "\nRun `sentry alerts test` to check.");
+                    })))
                 .then(literal("webhook")
                     .then(literal("off").executes(c -> {
                         cfg().alerts.webhookUrl = "";
@@ -324,6 +344,7 @@ public class SentryCommand extends Command {
         embed.primaryColor()
             .addField("Version", BuildConstants.VERSION + " (" + BuildConstants.BRAND + ")", true)
             .addField("Reach", (int) cfg().reach + " blocks", true)
+            .addField("Alert channel", Alerts.describeChannel(cfg().alerts.channelId), true)
             .addField("Webhook", cfg().alerts.webhookUrl == null || cfg().alerts.webhookUrl.isEmpty() ? "not set" : "set", true);
         if (h != null) {
             embed.addField("Events logged", h.eventCount() + "", true)
